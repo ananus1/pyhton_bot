@@ -11,7 +11,7 @@ class DB_Manager:
     def create_tables(self):
         conn = sqlite3.connect(self.database)
         with conn:
-            conn.execute('''CREATE TABLE projects (
+            conn.execute('''CREATE TABLE IF NOT EXISTS projects (
                             project_id INTEGER PRIMARY KEY,
                             user_id INTEGER,
                             project_name TEXT NOT NULL,
@@ -20,17 +20,17 @@ class DB_Manager:
                             status_id INTEGER,
                             FOREIGN KEY(status_id) REFERENCES status(status_id)
                         )''') 
-            conn.execute('''CREATE TABLE skills (
+            conn.execute('''CREATE TABLE IF NOT EXISTS skills (
                             skill_id INTEGER PRIMARY KEY,
                             skill_name TEXT
                         )''')
-            conn.execute('''CREATE TABLE project_skills (
+            conn.execute('''CREATE TABLE IF NOT EXISTS project_skills (
                             project_id INTEGER,
                             skill_id INTEGER,
                             FOREIGN KEY(project_id) REFERENCES projects(project_id),
                             FOREIGN KEY(skill_id) REFERENCES skills(skill_id)
                         )''')
-            conn.execute('''CREATE TABLE status (
+            conn.execute('''CREATE TABLE IF NOT EXISTS status (
                             status_id INTEGER PRIMARY KEY,
                             status_name TEXT
                         )''')
@@ -52,11 +52,11 @@ class DB_Manager:
             
 
     def default_insert(self):
-        sql = 'INSERT OR IGNORE INTO skills (skill_name) values(?)'
-        data = skills
+        sql = 'INSERT INTO skills (skill_name) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM skills WHERE skill_name = ?)'
+        data = [(name, name) for (name,) in skills]
         self.__executemany(sql, data)
-        sql = 'INSERT OR IGNORE INTO status (status_name) values(?)'
-        data = statuses
+        sql = 'INSERT INTO status (status_name) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM status WHERE status_name = ?)'
+        data = [(name, name) for (name,) in statuses]
         self.__executemany(sql, data)
 
 
@@ -68,8 +68,8 @@ class DB_Manager:
         sql = 'SELECT project_id FROM projects WHERE project_name = ? AND user_id = ?'
         project_id = self.__select_data(sql, (project_name, user_id))[0][0]
         skill_id = self.__select_data('SELECT skill_id FROM skills WHERE skill_name = ?', (skill,))[0][0]
-        data = [(project_id,skill_id)]
-        sql = 'INSERT OR IGNORE INTO project_skills VALUES (?, ?)'
+        data = [(project_id, skill_id, project_id, skill_id)]
+        sql = 'INSERT INTO project_skills SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM project_skills WHERE project_id = ? AND skill_id = ?)'
         self.__executemany(sql, data)
 
   
@@ -92,11 +92,11 @@ class DB_Manager:
     def get_skills(self):
         return self.__select_data(sql='SELECT * FROM skills')
     
-    def get_project_skills(self, project_name):
+    def get_project_skills(self, project_name, user_id):
         res = self.__select_data(sql='''SELECT skill_name FROM projects 
 JOIN project_skills ON projects.project_id = project_skills.project_id 
 JOIN skills ON skills.skill_id = project_skills.skill_id 
-WHERE project_name = ?''', data = (project_name,) )
+WHERE project_name = ? AND user_id = ?''', data = (project_name, user_id) )
         return ', '.join([x[0] for x in res])
     
     def get_project_info(self, user_id, project_name):
@@ -110,12 +110,15 @@ WHERE project_name=? AND user_id=?
     
 
     def update_projects(self, param, data):
+        if param not in ('project_name', 'description', 'url', 'status_id'):
+            raise ValueError("Geçersiz proje alanı")
         self.__executemany(f"UPDATE projects SET {param} = ? WHERE project_name = ? AND user_id = ?", [data]) # data ('atr', 'mew', 'name', 'user_id')
 
 
     def delete_project(self, user_id, project_id):
-        sql = "DELETE FROM projects WHERE user_id = ? AND project_id = ? "
-        self.__executemany(sql, [(user_id, project_id)])
+        with sqlite3.connect(self.database) as conn:
+            conn.execute("DELETE FROM project_skills WHERE project_id IN (SELECT project_id FROM projects WHERE user_id = ? AND project_id = ?)", (user_id, project_id))
+            conn.execute("DELETE FROM projects WHERE user_id = ? AND project_id = ?", (user_id, project_id))
 
 
     def delete_skill(self, project_id, skill_id):

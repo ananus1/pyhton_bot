@@ -1,3 +1,4 @@
+import os
 
 DATABASE = "portfoy.db"
-TOKEN = ""
+TOKEN = os.getenv("DISCORD_TOKEN", "")

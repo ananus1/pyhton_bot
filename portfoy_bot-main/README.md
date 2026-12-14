@@ -1,87 +1,92 @@
-# portfoy_bot
-# Discord Project Portfolio Bot
+# 🚀 Portföy Botu | Discord Project Manager
 
-A Python and SQLite-based portfolio management bot that allows users to easily save, organize, and manage their software projects, tech stacks (skills), and project statuses directly through Discord.
+![Python](https://img.shields.io/badge/Python-3-blue?logo=python&logoColor=white)
+![Discord](https://img.shields.io/badge/Discord-discord.py-5865F2?logo=discord&logoColor=white)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 
-## Features
+Kodland Python kursu kapsamında geliştirilen bu Discord botu, yazılım projelerini tek bir portföyde saklamayı ve yönetmeyi sağlar. Kullanıcılar projelerini ekleyebilir, durumlarını güncelleyebilir, kullandıkları teknolojileri kaydedebilir ve ilerlemelerini takip edebilir. Veriler SQLite veri tabanında Discord kullanıcı kimliğine göre saklanır.
 
-* **Project Management (CRUD):** Users can add new projects, update existing ones, list their portfolio, and delete entries linked to their Discord ID (`user_id`).
-* **Skill Tagging:** Technologies such as `Python`, `SQL`, `API`, and `Discord` can be assigned to projects and viewed in project details.
-* **Project Status Tracking:** Tracks the lifecycle of projects using predefined statuses:
-  * Prototyping (Prototip Oluşturma)
-  * In Development (Geliştirme Aşamasında)
-  * Completed (Tamamlandı)
-  * Updated (Güncellendi)
-  * Abandoned/Unsupported (Bırakılmış/Desteklenmiyor)
-* **Links and Descriptions:** Supports storing a repository/live demo link (`url`) and a summary (`description`) for each project.
-* **Relational Database Structure:** All data is stored using `sqlite3` across relational tables (`projects`, `skills`, `project_skills`, `status`).
+## ✨ Özellikler
 
-## Tech Stack
+- **Proje yönetimi:** Proje ekleme, listeleme, düzenleme ve silme.
+- **Beceri etiketleri:** Python, SQL, API ve Discord.
+- **Durum takibi:** Prototip oluşturma, geliştirme, tamamlanma, güncelleme ve bırakılma.
+- **Proje ayrıntıları:** Açıklama, bağlantı, durum ve becerileri bir kartta gösterme.
+- **Portföy istatistikleri:** Toplam proje sayısı ve tamamlanma oranı.
 
-* **Language:** Python 3.x
-* **Database:** SQLite3 (`sqlite3`)
-* **Platform:** Discord (`discord.py`)
+## 💬 Bot komutları
 
-## Database Schema
+| Komut | Açıklama |
+|---|---|
+| `!start` | Karşılama mesajı |
+| `!info` | Renkli komut rehberi |
+| `!new_project` | Yeni proje ekleme |
+| `!projects` | Kendi projelerini listeleme |
+| `!update_projects` | Proje bilgilerini güncelleme |
+| `!skills` | Projeye beceri ekleme |
+| `!delete` | Proje silme |
+| `!detail Proje Adı` | Belirli bir projenin ayrıntılarını gösterme |
+| `!stats` | Portföy istatistiklerini gösterme |
 
-The database consists of 4 relational tables:
+### Örnek portföy özeti
 
-1. **`projects`:** Stores project ID, user ID, project name, description, project URL, and status ID.
-2. **`skills`:** Stores predefined skill/technology names.
-3. **`project_skills`:** Handles the many-to-many relationship between projects and skills.
-4. **`status`:** Stores available project progress statuses.
-
-## Installation
-
-Follow these steps to run the project locally:
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
-   cd discord-portfolio-bot
-   ```
-
-2. **Install the required dependencies:**
-   ```bash
-   pip install discord.py
-   ```
-
-3. **Create the configuration file (`config.py`):**
-   Create a `config.py` file in the root directory and define your Discord bot token and database file name:
-   ```python
-   TOKEN = "YOUR_DISCORD_BOT_TOKEN"
-   DATABASE = "portfolio.db"
-   ```
-
-4. **Initialize the database and tables:**
-   Run the database manager script (`database.py` / `logic.py`) once to create the tables and populate default skills and statuses:
-   ```bash
-   python database.py
-   ```
-   *Once you see `"Veri tabanı başarıyla oluşturuldu."` in the console, the database is ready.*
-
-5. **Start the bot:**
-   ```bash
-   python bot.py
-   ```
-
-## Project Structure
+Aşağıdaki değerler örnektir; gerçek sonuçlar veri tabanına göre değişir.
 
 ```text
-├── bot.py          # Discord bot commands and event handlers
-├── database.py     # DB_Manager class and SQLite operations
-├── config.py       # Bot token and database path settings
-└── portfolio.db    # Auto-generated SQLite database file
+!stats
+
+Portföy Özeti
+Toplam proje: 4
+Tamamlanan: 3
+Tamamlanma oranı: %75.0
 ```
 
-## Contributing
+## 🛠️ Kurulum
 
-1. Fork the repository.
-2. Create a new feature branch (`git checkout -b feature/NewFeature`).
-3. Commit your changes (`git commit -m 'Add new feature'`).
-4. Push to the branch (`git push origin feature/NewFeature`).
-5. Open a Pull Request.
+Python 3.8 veya daha yeni, discord.py ile uyumlu bir Python sürümü ve Discord bot hesabı gerekir.
 
-## License
+```powershell
+git clone https://github.com/ananus1/pyhton_bot.git
+cd pyhton_bot/portfoy_bot-main
+python -m pip install -r requirements.txt
+```
 
-This project is licensed under the [MIT License](LICENSE).
+[Discord Developer Portal](https://discord.com/developers/applications) üzerinden bot oluştur. Bot ayarlarında **Message Content Intent** seçeneğini etkinleştir ve botu mesaj gönderme ve Embed Links izinleriyle sunucuna ekle.
+
+Windows PowerShell oturumunda kendi tokenini tanımla:
+
+```powershell
+$env:DISCORD_TOKEN = "KENDI_BOT_TOKENIN"
+python bot.py
+```
+
+Bot başlatıldığında gerekli veri tabanı tabloları otomatik hazırlanır. Bot tokenini GitHub'a yükleme veya başkalarıyla paylaşma.
+
+## 📁 Proje yapısı
+
+```text
+portfoy_bot-main/
+├── bot.py            # Discord komutları
+├── logic.py          # SQLite veri tabanı işlemleri
+├── config.py         # Ortam değişkeninden token okuma
+├── requirements.txt  # Python bağımlılıkları
+├── .gitignore        # Yerel ve gizli dosyaların korunması
+└── README.md         # Proje dokümantasyonu
+```
+
+Veri tabanında `projects`, `skills`, `project_skills` ve `status` tabloları bulunur.
+
+## 🆕 Bu sürümde yapılan değişiklikler
+
+- `!stats` komutu ile tamamlanma yüzdesi hesaplanıyor.
+- `!detail` komutu ile proje bilgileri ve beceriler gösteriliyor.
+- Yardım menüsü Discord Embed kullanılarak düzenlendi.
+- Proje durumunun güncellenmesindeki hata düzeltildi.
+- Komut yanıtları için 60 saniyelik zaman aşımı eklendi.
+- Aynı becerinin tekrar eklenmesi önlendi ve kullanıcıların proje becerileri ayrıldı.
+- Veri tabanı başlangıcı otomatikleştirildi.
+- Bot tokeni ortam değişkenine taşındı.
+
+---
+
+**Geliştirme ortamı:** Python · SQLite · Discord.py | **Proje:** Kodland Portföy Botu
